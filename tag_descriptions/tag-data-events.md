@@ -1,0 +1,1 @@
+RFID tag read payloads published by the reader during inventory (SIMPLE, INVENTORY, PORTAL, CONVEYOR, CUSTOM, DIRECTIONALITY modes). Each message uses the `tagDataEvents` envelope with `type`, `timestamp`, and `data`. Configure data endpoints in reader configuration (MQTT, HTTP, WebSocket, etc.) — these are not MQTT commands.

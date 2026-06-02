@@ -1,0 +1,1 @@
+Asynchronous management events the reader publishes to MQTT, HTTP, WebSocket, or cloud endpoints configured under `managementEventConfig`. These are not request/response commands — the reader pushes them when state changes (heartbeat, GPIO, firmware progress, errors, warnings, user-app events).

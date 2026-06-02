@@ -1,0 +1,50 @@
+[
+  {
+    "event": "tagDataEvents",
+    "file": "tagDataEvents",
+    "path": "schemas/tag-events/tagDataEvents.json",
+    "status": "synced",
+    "title": "Tag Data Events",
+    "description": "Tag Data Events",
+    "payloadTypes": [
+      "mode_tag_data_events",
+      "directionality_tag_data_events"
+    ]
+  },
+  {
+    "event": "modetagDataEvents",
+    "file": "mode_tag_data_events",
+    "path": "schemas/tag-events/mode_tag_data_events.json",
+    "status": "synced",
+    "title": "Tag Data Events",
+    "description": "Tag Data Events",
+    "payloadTypes": []
+  },
+  {
+    "event": "directionalitytagDataEvents",
+    "file": "directionality_tag_data_events",
+    "path": "schemas/tag-events/directionality_tag_data_events.json",
+    "status": "synced",
+    "title": "directionalityTagDataEvents",
+    "description": "directionality Tag data events",
+    "payloadTypes": []
+  },
+  {
+    "event": "zoneHistory",
+    "file": "zoneHistory",
+    "path": "schemas/tag-events/zoneHistory.json",
+    "status": "synced",
+    "title": "locationHistory",
+    "description": "An array of zones traversed. Only available in the \"TIMED_OUT\" state and when report_zone_history is enabled. Each entry of the array is an array with 2 values - the timestamp (UNIX millisecond timestamp) and zone number.",
+    "payloadTypes": []
+  },
+  {
+    "event": "locationHistory",
+    "file": "locationHistory",
+    "path": "schemas/tag-events/locationHistory.json",
+    "status": "synced",
+    "title": "locationHistory",
+    "description": "An array of locations. Only available in the \"TIMED_OUT\" state when report_location_history is enabeld. Each entry of the array is an array with 3 values - the timestamp (UNIX millisecond timestamp) and the x and y location",
+    "payloadTypes": []
+  }
+]

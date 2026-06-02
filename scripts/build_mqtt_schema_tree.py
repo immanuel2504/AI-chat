@@ -17,12 +17,6 @@ Generates:
   - schemas/events/<event>.json                 (management event payloads)
   - schemas/tag-events/<event>.json             (tag read / directionality payloads)
   - schemas/references/<bucket>/<schema>.yaml   (shared $ref targets, bucketed, YAML)
-  - index.json
-  - events_index.json
-  - tag_events_index.json
-  - docs/mqtt_api_by_category.md
-  - docs/mqtt_management_events.md
-  - docs/mqtt_tag_data_events.md
 
 Reference buckets group shared $ref targets by the source document that
 introduces them:
@@ -64,13 +58,6 @@ RESPONSE_DIR = SCHEMAS_DIR / "response"
 REFERENCES_DIR = SCHEMAS_DIR / "references"
 EVENTS_DIR = SCHEMAS_DIR / "events"
 TAG_EVENTS_DIR = SCHEMAS_DIR / "tag-events"
-
-INDEX_JSON = ROOT / "index.json"
-EVENTS_INDEX_JSON = ROOT / "events_index.json"
-TAG_EVENTS_INDEX_JSON = ROOT / "tag_events_index.json"
-DOC_MD = ROOT / "docs" / "mqtt_api_by_category.md"
-EVENTS_DOC_MD = ROOT / "docs" / "mqtt_management_events.md"
-TAG_EVENTS_DOC_MD = ROOT / "docs" / "mqtt_tag_data_events.md"
 
 # Management event schemas exported to schemas/events/ (flat, one file per type).
 EVENT_EXPORT_KEYS = (
@@ -442,7 +429,6 @@ def build() -> None:
 
     pending: deque = deque()
     index_entries: list[dict] = []
-    grouped: dict[str, list[dict]] = defaultdict(list)
 
     for item in MASTER_ITEMS:
         category = item["category"]
@@ -516,19 +502,11 @@ def build() -> None:
             description=item.get("desc", ""),
         )
         index_entries.append(entry)
-        grouped[category].append({**item, "command": command, "status_resolved": status})
 
     flush_references(pending)
 
     mgmt_index = build_management_events()
     tag_index = build_tag_data_events()
-
-    write_json(INDEX_JSON, index_entries)
-    write_json(EVENTS_INDEX_JSON, mgmt_index)
-    write_json(TAG_EVENTS_INDEX_JSON, tag_index)
-    write_doc(grouped)
-    write_events_doc(mgmt_index)
-    write_tag_events_doc(tag_index)
 
     print(f"commands written : {sum(1 for _ in COMMANDS_DIR.rglob('*' + SCHEMA_EXT))}")
     print(f"responses written: {sum(1 for _ in RESPONSE_DIR.rglob('*' + SCHEMA_EXT))}")
@@ -541,14 +519,6 @@ def build() -> None:
     for bucket in (BUCKET_REQUEST, BUCKET_RESPONSE, BUCKET_EVENTS, BUCKET_TAG, BUCKET_SHARED):
         print(f"  {bucket:<16}: {bucket_counts.get(bucket, 0)}")
     print(f"index entries    : {len(index_entries)}")
-
-
-STATUS_LABEL = {
-    "synced": "Synced",
-    "missing_in_command_schema": "Missing in Command Schema",
-    "missing_in_response_schema": "Missing in Response Schema",
-    "missing_in_command_and_response_schema": "Missing in Command & Response Schema",
-}
 
 
 def build_schema_exports(
@@ -658,101 +628,6 @@ def build_tag_data_events() -> list[dict]:
         "Missing in Tag Data Events.json",
         envelope_key="tagDataEvents",
     )
-
-
-def write_events_doc(event_index: list[dict]) -> None:
-    lines = [
-        "# MQTT Management Events",
-        "",
-        "Asynchronous JSON messages the reader **publishes** to configured "
-        "endpoints (`managementEventConfig` in reader configuration). "
-        "Source: `Management Events.json`.",
-        "",
-        "Envelope schema: `schemas/events/async-events.json` (`type`, "
-        "`timestamp`, `component`, `eventNum`, `data`).",
-        "",
-    ]
-    for entry in event_index:
-        key = entry["event"]
-        title = entry.get("title") or key
-        desc = (entry.get("description") or "").strip().replace("\n", " ")
-        path = entry["path"]
-        status = entry.get("status", "")
-        lines.append(f"## {title}")
-        lines.append("")
-        if desc:
-            lines.append(desc)
-            lines.append("")
-        lines.append(f"- **Schema:** `{path}`")
-        lines.append(f"- **Status:** {status}")
-        payloads = entry.get("payloadTypes") or []
-        if payloads:
-            lines.append(f"- **Payload types (`data`):** {', '.join(f'`{p}`' for p in payloads)}")
-        lines.append("")
-    EVENTS_DOC_MD.parent.mkdir(parents=True, exist_ok=True)
-    EVENTS_DOC_MD.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
-def write_tag_events_doc(event_index: list[dict]) -> None:
-    lines = [
-        "# MQTT Tag Data Events",
-        "",
-        "RFID **tag read** payloads the reader publishes to data endpoints "
-        "(MQTT, HTTP, WebSocket, etc.). Source: `Tag Data Events.json`.",
-        "",
-        "Envelope schema: `schemas/tag-events/tagDataEvents.json` "
-        "(`type`, `timestamp`, `data`).",
-        "",
-    ]
-    for entry in event_index:
-        title = entry.get("title") or entry["event"]
-        desc = (entry.get("description") or "").strip().replace("\n", " ")
-        path = entry["path"]
-        status = entry.get("status", "")
-        lines.append(f"## {title}")
-        lines.append("")
-        if desc:
-            lines.append(desc)
-            lines.append("")
-        lines.append(f"- **Schema:** `{path}`")
-        lines.append(f"- **Status:** {status}")
-        payloads = entry.get("payloadTypes") or []
-        if payloads:
-            lines.append(
-                f"- **Payload types (`data`):** {', '.join(f'`{p}`' for p in payloads)}"
-            )
-        lines.append("")
-    TAG_EVENTS_DOC_MD.parent.mkdir(parents=True, exist_ok=True)
-    TAG_EVENTS_DOC_MD.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
-def write_doc(grouped: dict[str, list[dict]]) -> None:
-    lines: list[str] = ["# MQTT API by Category", ""]
-    lines.append(
-        "Organized as **Category -> Command -> Request Schema -> Response Schema**. "
-        "Generated from `Command Schemas.json` and `Response Schemas.json`; categories "
-        "come from the Master Command List (the source of truth)."
-    )
-    lines.append("")
-    for category in CATEGORY_ORDER:
-        items = grouped.get(category)
-        if not items:
-            continue
-        folder = CATEGORY_FOLDER[category]
-        lines.append(f"## {category}")
-        lines.append("")
-        for it in sorted(items, key=lambda x: x["no"]):
-            command = it["command"]
-            status = STATUS_LABEL[it["status_resolved"]]
-            req = f"schemas/commands/{folder}/{command}{SCHEMA_EXT}"
-            resp = f"schemas/response/{folder}/{command}_response{SCHEMA_EXT}"
-            lines.append(f"- **{command}** — {it.get('desc', '')}")
-            lines.append(f"  - Request Schema: `{req}`")
-            lines.append(f"  - Response Schema: `{resp}`")
-            lines.append(f"  - Status: {status}")
-        lines.append("")
-    DOC_MD.parent.mkdir(parents=True, exist_ok=True)
-    DOC_MD.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

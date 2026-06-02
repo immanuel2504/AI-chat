@@ -10,7 +10,6 @@ Fixed reader/
 ├── Response Schemas.json      # Authoritative response schemas
 ├── Management Events.json     # Authoritative management event payloads (reader → cloud)
 ├── Tag Data Events.json       # Authoritative RFID tag read event payloads
-├── openapi (10).json          # Original Zebra export (backup)
 ├── schemas/                   # Generated schema tree (regenerated on build)
 │   ├── commands/{category}/   # Per-command request schemas (*.json)
 │   ├── response/{category}/   # Per-command response schemas (*_response.json)
@@ -33,12 +32,10 @@ Fixed reader/
 ├── operation_descriptions/    # Per-command markdown overrides
 ├── info_description.md        # API overview on the docs home page
 ├── error_codes.json
-├── index.json                 # Command index (from build script)
-├── events_index.json          # Management event index (from build script)
-├── tag_events_index.json      # Tag data event index (from build script)
 └── scripts/
     ├── build_mqtt_schema_tree.py
     ├── generate_openapi_tags_md.py
+    ├── group_master_command_list.py  # Category list (imported by build)
     └── validate_refs.py
 ```
 
@@ -53,7 +50,7 @@ python scripts/build_mqtt_schema_tree.py
 python scripts/validate_refs.py
 ```
 
-> The command/response/event schema tree is **JSON**; only the shared `schemas/references/` fragments are **YAML**. Index/config files (`index.json`, `tag_config.json`, etc.) stay JSON, and `schemas/example_description.json` is hand-maintained (never deleted or overwritten).
+> The command/response/event schema tree is **JSON**; only the shared `schemas/references/` fragments are **YAML**. Config files such as `tag_config.json` stay JSON, and `schemas/example_description.json` is hand-maintained (never deleted or overwritten).
 
 Shared `$ref` targets are written to `schemas/references/<bucket>/` (as `.yaml`) where the bucket is the source document that introduces the fragment (`request_payload`, `response_payload`, `events_payload`, `tag_payload`); fragments reached from two or more sources go to `shared/`. The build prints a per-bucket count.
 
@@ -74,7 +71,7 @@ Event output in `schemas/events/`:
 python scripts/generate_openapi_tags_md.py
 ```
 
-Output: [`docs/openapi_md.json`](docs/openapi_md.json) — 75 MQTT commands, 15 categories, OpenAPI 3.0 (paths are doc aliases, not HTTP).
+Output: [`docs/openapi_md.json`](docs/openapi_md.json) — 88 MQTT operations, 17 categories, OpenAPI 3.0 (paths are doc aliases, not HTTP).
 
 Optional root link for editors:
 
@@ -106,9 +103,9 @@ Hard-refresh after JS/CSS changes (`Ctrl+F5`). Cache-bust query strings are on `
 
 After editing markdown or config, rerun `generate_openapi_tags_md.py`.
 
-## Categories (15)
+## Categories (17)
 
-`login`, `system`, `network`, `control`, `region`, `gpio`, `app-led`, `stack-led`, `logs`, `date-time`, `certificate`, `firmware`, `userapp`, `impinjgen2x`, `ble`
+`login`, `system`, `network`, `control`, `region`, `gpio`, `app-led`, `stack-led`, `logs`, `date-time`, `certificate`, `firmware`, `userapp`, `impinjgen2x`, `ble`, `management-events`, `tag-data-events`
 
 ## Validation
 
@@ -117,6 +114,6 @@ python scripts/validate_refs.py
 python scripts/generate_openapi_tags_md.py --validate-only
 ```
 
-## Legacy split/merge layout
+## Source of truth
 
-Older workflows used `commands/`, `merge_openapi.py`, and `openapi-base.json`. The current project uses `schemas/commands/{category}/` and `build_mqtt_schema_tree.py` instead. Keep `openapi (10).json` as the Zebra backup only.
+Authoritative payloads: the four root `*.json` files. Human-written docs: `tag_descriptions/`, `operation_descriptions/`, and `info_description.md`. The interactive viewer reads only `docs/openapi_md.json` (regenerated from the schema tree and markdown).

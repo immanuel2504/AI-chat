@@ -1,0 +1,15 @@
+title: networkInterfaceName
+type: string
+enum:
+  - eth0
+  - mlan0
+  - bnep0
+  - uap0
+  - wan0
+x-enum-descriptions:
+  - Ethernet network interface
+  - Wi-Fi client interface
+  - Bluetooth network interface
+  - Wi-Fi Access Point interface
+  - WAN/Internet-facing interface
+example: eth0

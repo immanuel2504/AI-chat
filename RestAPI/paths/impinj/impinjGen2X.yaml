@@ -75,7 +75,7 @@ get:
                 required:
                 - enabled
               tagQuieting:
-                $ref: ../../schemas/common/impinjTagQuieting.v1.yaml
+                $ref: ../../openapi.yaml#/components/schemas/impinjTagQuieting.v1
           examples:
             empty:
               value: {}
@@ -230,7 +230,7 @@ put:
               required:
               - enabled
             tagQuieting:
-              $ref: ../../schemas/common/impinjTagQuieting.v1.yaml
+              $ref: ../../openapi.yaml#/components/schemas/impinjTagQuieting.v1
         examples:
           enable_fastID:
             value:

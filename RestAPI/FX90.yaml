@@ -4753,24 +4753,29 @@ paths:
       tags:
         - Network
       summary: Retrieves network interfaces
-      description: MQTT API :-  get_networkInterfaces <br> Retrieves the network interface configuration of the reader
+      description: >-
+        MQTT API :- get_networkInterfaces <br>
+        Retrieves available network interface names on the reader.
+
+        Field: availableNetworkInterfaces (array[string]) — List of available network
+        interface names. The returned interfaces may vary depending on the device model
+        and configuration.
+
+        Supported values: eth0 (Ethernet network interface), mlan0 (Wi-Fi client interface),
+        bnep0 (Bluetooth network interface), uap0 (Wi-Fi Access Point interface),
+        wan0 (WAN/Internet-facing interface).
       operationId: getNetworkinterfaces
       responses:
         '200':
-          description: OK
+          description: List of available network interface names.
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  availableNetworkInterfaces:
-                    type: array
-                    items:
-                      type: string
+                $ref: '#/components/schemas/getNetworkInterfaces'
               examples:
                 application/json:
                   value:
-                    availableNetworkInterfaces: ["eth0", "mlan0", "bnep0", "wan0"]
+                    availableNetworkInterfaces: ["eth0", "mlan0", "bnep0", "uap0", "wan0"]
       security:
         - bearerAuth: []
   /cloud/readPoints:
@@ -9580,6 +9585,38 @@ components:
       examples:
         - server: time.google.com
       description: Sets the Reader NTP Server
+    networkInterfaceName.v1:
+      title: networkInterfaceName
+      type: string
+      enum:
+        - eth0
+        - mlan0
+        - bnep0
+        - uap0
+        - wan0
+      x-enum-descriptions:
+        - Ethernet network interface
+        - Wi-Fi client interface
+        - Bluetooth network interface
+        - Wi-Fi Access Point interface
+        - WAN/Internet-facing interface
+      example: eth0
+    getNetworkInterfaces:
+      title: getNetworkInterfaces
+      description: Response for GET /cloud/networkInterfaces.
+      type: object
+      additionalProperties: false
+      properties:
+        availableNetworkInterfaces:
+          type: array
+          description: >-
+            List of available network interface names. The returned interfaces may vary
+            depending on the device model and configuration.
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/networkInterfaceName.v1'
+      required:
+        - availableNetworkInterfaces
     getCableLossCompensation:
       title: getCableLossCompensation
       x-stoplight:

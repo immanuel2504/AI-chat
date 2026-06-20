@@ -1,6 +1,45 @@
 {
-  "x-command": "get_networkInterfaces",
-  "x-category": "Network",
-  "x-status": "Missing in Command Schema",
-  "description": "Retrieves network interfaces"
+  "title": "Get-NetworkInterfaces",
+  "x-stoplight": {
+    "id": "nwif-cmd-001"
+  },
+  "type": "object",
+  "description": "Retrieves the network interface configuration of the reader",
+  "examples": [
+    {
+      "command": "get_networkInterfaces",
+      "command_id": "a12cb345654",
+      "payload": {}
+    }
+  ],
+  "properties": {
+    "command": {
+      "type": "string",
+      "enum": [
+        "get_networkInterfaces"
+      ],
+      "example": "get_networkInterfaces",
+      "description": "The value for the key command must be get_networkInterfaces"
+    },
+    "command_id": {
+      "type": "string",
+      "example": "a12cb345654",
+      "description": "A unique ID that will be echoed back in the command response by the reader."
+    },
+    "payload": {
+      "$ref": "../../references/request_payload/get_networkInterfaces_command.yaml"
+    }
+  },
+  "required": [
+    "command",
+    "command_id",
+    "payload"
+  ],
+  "x-examples": {
+    "example-1": {
+      "command": "get_networkInterfaces",
+      "command_id": "a12cb345654",
+      "payload": {}
+    }
+  }
 }

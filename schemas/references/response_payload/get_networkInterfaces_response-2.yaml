@@ -1,0 +1,24 @@
+title: success
+x-stoplight:
+  id: nwif-res-001
+examples:
+  - availableNetworkInterfaces:
+      - eth0
+      - mlan0
+      - bnep0
+      - uap0
+      - wan0
+description: MQTT success payload for get_networkInterfaces.
+type: object
+additionalProperties: false
+properties:
+  availableNetworkInterfaces:
+    type: array
+    description: >-
+      List of available network interface names. The returned interfaces may vary
+      depending on the device model and configuration.
+    minItems: 1
+    items:
+      $ref: ../shared/networkInterfaceName.v1.yaml
+required:
+  - availableNetworkInterfaces

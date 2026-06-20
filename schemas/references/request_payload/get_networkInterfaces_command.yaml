@@ -1,0 +1,8 @@
+title: get_networkInterfaces_command
+x-stoplight:
+  id: nwif-req-001
+examples:
+  - {}
+description: Retrieves the network interface configuration of the reader. Payload must be empty.
+type: object
+additionalProperties: false

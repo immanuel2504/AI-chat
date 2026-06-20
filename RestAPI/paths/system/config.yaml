@@ -693,7 +693,7 @@ put:
               type: string
               description: Raw XML reader configuration string.
             GPIO-LED:
-              $ref: ../../schemas/requests/GPIOLEDConfig.v1.yaml
+              $ref: ../../openapi.yaml#/components/schemas/GPIOLEDConfig.v1
             READER-GATEWAY:
               type: object
               description: 'Cloud gateway configuration. Must contain at least one of: endpointConfig, batching, retention, or managementEventConfig.'
@@ -932,7 +932,7 @@ put:
                           maximum: 1000
                           example: 500
                 managementEventConfig:
-                  $ref: ../../schemas/requests/eventsConfig.v1.yaml
+                  $ref: ../../openapi.yaml#/components/schemas/eventsConfig.v1
         examples:
           set_config_data_mqtt_async:
             value:

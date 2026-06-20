@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FX Reader — REST Test App</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #181b22; --panel2: #1f2430; --border: #2a3040;
+    --text: #e6e9ef; --muted: #9aa4b2; --accent: #2f6fed; --accent2: #1f57c8;
+    --ok: #2ecc71; --warn: #f1c40f; --err: #e74c3c; --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    background: var(--bg); color: var(--text); font-size: 14px;
+  }
+  header {
+    padding: 14px 20px; background: var(--panel); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+  }
+  header h1 { font-size: 16px; margin: 0; font-weight: 600; }
+  header .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--err); }
+  header .dot.on { background: var(--ok); }
+  header .status { color: var(--muted); font-size: 12px; }
+  .wrap { display: flex; gap: 16px; padding: 16px; align-items: flex-start; }
+  .col { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+  .left { width: 340px; flex: none; }
+  .right { flex: 1; min-width: 0; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 10px; }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+  input, select, textarea {
+    width: 100%; background: var(--panel2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13px;
+  }
+  textarea { font-family: ui-monospace, Consolas, monospace; min-height: 70px; resize: vertical; }
+  button {
+    background: var(--accent); color: #fff; border: none; border-radius: 8px;
+    padding: 9px 12px; font-size: 13px; cursor: pointer; font-weight: 500;
+  }
+  button:hover { background: var(--accent2); }
+  button.sec { background: var(--panel2); border: 1px solid var(--border); color: var(--text); }
+  button.sec:hover { background: var(--border); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+  .ops { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+  .op { display: flex; align-items: center; gap: 8px; background: var(--panel2);
+        border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+  .op:hover { border-color: var(--accent); }
+  .op .m { font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 5px; min-width: 42px; text-align: center; }
+  .m.GET { background: #143d2b; color: #56d68f; }
+  .m.PUT { background: #3a2e10; color: #f1c40f; }
+  .m.DELETE { background: #3d1717; color: #ff7b72; }
+  .op .t { font-size: 12px; }
+  .op .p { color: var(--muted); font-size: 11px; font-family: ui-monospace, monospace; }
+  .group-title { font-size: 11px; color: var(--muted); margin: 14px 0 4px; text-transform: uppercase; letter-spacing: .05em; }
+  pre { background: #0b0d12; border: 1px solid var(--border); border-radius: 8px;
+        padding: 12px; overflow: auto; max-height: 60vh; font-size: 12.5px;
+        font-family: ui-monospace, Consolas, monospace; white-space: pre-wrap; word-break: break-word; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+  .badge.ok { background: #143d2b; color: var(--ok); }
+  .badge.bad { background: #3d1717; color: var(--err); }
+  .meta { color: var(--muted); font-size: 12px; margin: 0 0 10px; }
+  .hint { color: var(--muted); font-size: 11px; margin-top: 4px; }
+  .reqline { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <span class="dot" id="conn-dot"></span>
+  <h1>FX Reader — REST Test App</h1>
+  <span class="status" id="conn-status">Not connected</span>
+</header>
+
+<div class="wrap">
+  <!-- LEFT: connection + operations -->
+  <div class="col left">
+    <h2>Connection</h2>
+    <label>Reader host / IP</label>
+    <input id="host" placeholder="192.168.1.50 or https://reader.local" />
+    <div class="row">
+      <div>
+        <label>Username</label>
+        <input id="user" value="admin" />
+      </div>
+      <div>
+        <label>Password</label>
+        <input id="pass" type="password" />
+      </div>
+    </div>
+    <div style="margin-top:12px;" class="row">
+      <button id="login-btn">Login</button>
+      <button class="sec" id="logout-btn">Clear</button>
+    </div>
+    <div class="hint" id="token-hint"></div>
+
+    <div class="group-title">User Applications</div>
+    <div class="ops" id="ops-apps"></div>
+
+    <div class="group-title">Quick health checks</div>
+    <div class="ops" id="ops-health"></div>
+  </div>
+
+  <!-- RIGHT: request builder + response -->
+  <div class="col right">
+    <h2>Request</h2>
+    <div class="reqline" id="reqline">No request yet</div>
+    <div class="row">
+      <div style="flex:0 0 120px;">
+        <label>Method</label>
+        <select id="method">
+          <option>GET</option><option>PUT</option><option>DELETE</option>
+        </select>
+      </div>
+      <div>
+        <label>Path</label>
+        <input id="path" placeholder="/cloud/apps" />
+      </div>
+    </div>
+    <label>Body (JSON — for PUT)</label>
+    <textarea id="body" placeholder='{ }'></textarea>
+    <div style="margin-top:10px;">
+      <button id="send-btn">Send request</button>
+    </div>
+
+    <h2 style="margin-top:20px;">Response</h2>
+    <p class="meta" id="resp-meta">—</p>
+    <pre id="resp">Run a request to see the response here.</pre>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let token = null;
+
+// Operation definitions. {name} placeholders are prompted for.
+const APP_OPS = [
+  { m:"GET",    t:"List installed apps",  p:"/cloud/apps" },
+  { m:"PUT",    t:"Install app",          p:"/cloud/apps/install", body:"{}" },
+  { m:"PUT",    t:"Start app",            p:"/cloud/apps/{appname}/start" },
+  { m:"PUT",    t:"Stop app",             p:"/cloud/apps/{appname}/stop" },
+  { m:"PUT",    t:"Set autostart",        p:"/cloud/apps/{appname}/autostart", body:'{ "autostart": true }' },
+  { m:"PUT",    t:"Send request to app",  p:"/cloud/apps/{appname}/pass-through", body:"{}" },
+  { m:"PUT",    t:"Uninstall app",        p:"/cloud/apps/{appname}/uninstall" },
+  { m:"PUT",    t:"Forward data to RG",   p:"/cloud/setdataToRG", body:"{}" },
+];
+const HEALTH_OPS = [
+  { m:"GET", t:"Version",      p:"/cloud/version" },
+  { m:"GET", t:"Status",       p:"/cloud/status" },
+  { m:"GET", t:"Capabilities", p:"/cloud/readerCapabilities" },
+  { m:"GET", t:"Network",      p:"/cloud/network" },
+  { m:"GET", t:"Region",       p:"/cloud/region" },
+];
+
+function renderOps(container, ops) {
+  container.innerHTML = "";
+  ops.forEach(op => {
+    const el = document.createElement("div");
+    el.className = "op";
+    el.innerHTML = `<span class="m ${op.m}">${op.m}</span>
+                    <span><span class="t">${op.t}</span><br><span class="p">${op.p}</span></span>`;
+    el.onclick = () => loadOp(op);
+    container.appendChild(el);
+  });
+}
+
+function loadOp(op) {
+  let path = op.p;
+  // resolve {placeholders}
+  const matches = path.match(/\{([^}]+)\}/g) || [];
+  for (const ph of matches) {
+    const key = ph.slice(1, -1);
+    const val = prompt(`Enter value for "${key}":`, "");
+    if (val === null) return; // cancelled
+    path = path.replace(ph, encodeURIComponent(val));
+  }
+  $("method").value = op.m;
+  $("path").value = path;
+  $("body").value = op.body || "";
+  $("reqline").textContent = `${op.m} ${path}`;
+}
+
+function setConnected(ok, msg) {
+  $("conn-dot").classList.toggle("on", ok);
+  $("conn-status").textContent = msg;
+}
+
+async function login() {
+  const host = $("host").value.trim();
+  if (!host) { alert("Enter the reader host/IP first."); return; }
+  $("login-btn").disabled = true;
+  $("login-btn").textContent = "Logging in...";
+  try {
+    const r = await fetch("/api/login", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ host, username: $("user").value, password: $("pass").value })
+    });
+    const j = await r.json();
+    if (j.status === 200 && j.token) {
+      token = j.token;
+      setConnected(true, `Connected to ${host}`);
+      $("token-hint").textContent = "Token captured: " + String(token).slice(0, 14) + "...";
+    } else {
+      token = j.token || null;
+      setConnected(!!token, token ? `Connected to ${host}` : "Login failed");
+      $("token-hint").textContent = "Login status " + j.status + (token ? "" : " — check credentials. You can still try calls.");
+    }
+  } catch (e) {
+    setConnected(false, "Proxy error");
+    $("token-hint").textContent = String(e);
+  } finally {
+    $("login-btn").disabled = false;
+    $("login-btn").textContent = "Login";
+  }
+}
+
+async function send() {
+  const host = $("host").value.trim();
+  if (!host) { alert("Enter the reader host/IP first."); return; }
+  const method = $("method").value;
+  const path = $("path").value.trim();
+  let body = null;
+  if (method === "PUT") {
+    const txt = $("body").value.trim();
+    if (txt) {
+      try { body = JSON.parse(txt); }
+      catch (e) { alert("Body is not valid JSON:\n" + e); return; }
+    }
+  }
+  $("reqline").textContent = `${method} ${path}`;
+  $("resp-meta").textContent = "Sending...";
+  $("resp").textContent = "";
+  try {
+    const r = await fetch("/api/call", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ host, token, method, path, body })
+    });
+    const j = await r.json();
+    const ok = j.status >= 200 && j.status < 300;
+    $("resp-meta").innerHTML =
+      `<span class="badge ${ok ? "ok" : "bad"}">HTTP ${j.status}</span>`;
+    let out = j.raw;
+    try { out = JSON.stringify(JSON.parse(j.raw), null, 2); } catch (e) {}
+    $("resp").textContent = out;
+  } catch (e) {
+    $("resp-meta").innerHTML = `<span class="badge bad">Proxy error</span>`;
+    $("resp").textContent = String(e);
+  }
+}
+
+$("login-btn").onclick = login;
+$("logout-btn").onclick = () => { token = null; setConnected(false, "Not connected"); $("token-hint").textContent = ""; };
+$("send-btn").onclick = send;
+
+renderOps($("ops-apps"), APP_OPS);
+renderOps($("ops-health"), HEALTH_OPS);
+</script>
+</body>
+</html>

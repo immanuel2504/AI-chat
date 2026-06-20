@@ -2,20 +2,19 @@ get:
   tags:
   - Network
   summary: Retrieves network interfaces
-  description: MQTT API :-  get_networkInterfaces <br> Retrieves the network interface configuration of the reader
+  description: 'MQTT API :- get_networkInterfaces <br> Retrieves available network interface names on the reader.
+
+    Field: availableNetworkInterfaces (array[string]) — List of available network interface names. The returned interfaces may vary depending on the device model and configuration.
+
+    Supported values: eth0 (Ethernet network interface), mlan0 (Wi-Fi client interface), bnep0 (Bluetooth network interface), uap0 (Wi-Fi Access Point interface), wan0 (WAN/Internet-facing interface).'
   operationId: getNetworkinterfaces
   responses:
     '200':
-      description: OK
+      description: List of available network interface names.
       content:
         application/json:
           schema:
-            type: object
-            properties:
-              availableNetworkInterfaces:
-                type: array
-                items:
-                  type: string
+            $ref: ../../openapi.yaml#/components/schemas/getNetworkInterfaces
           examples:
             application/json:
               value:
@@ -23,6 +22,7 @@ get:
                 - eth0
                 - mlan0
                 - bnep0
+                - uap0
                 - wan0
   security:
   - bearerAuth: []

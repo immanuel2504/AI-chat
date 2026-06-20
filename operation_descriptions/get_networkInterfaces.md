@@ -1,25 +1,56 @@
 # get_networkInterfaces
 
-## 1. Description
-
-The `get_networkInterfaces` command retrieves network interface information from the reader.
-
-Use this command to:
-
-- List available Ethernet and Wi-Fi interfaces
-- Troubleshoot interface-level connectivity
-
-## 2. Command Details
+Lists available network interface names on the reader. Does not return IP addresses or link status — use `get_network` for that.
 
 | Property | Value |
 |---|---|
-| Pattern Name | Network Interface Query |
-| Communication Type | Bidirectional (Cloud to Device, Device to Cloud) |
-| Applies To | FX7500, FX9600, ATR7000 |
-| Related Commands | [get_network](get_network.md), [set_network](set_network.md) |
-| Required Request Fields | `command`, `command_id` |
-| Supported Operations | Retrieve network interface details |
-| Supported Response Sections | payload |
-| Supported API Versions | V1.0 |
+| REST | `GET /cloud/networkInterfaces` |
+| MQTT request | `command`, `command_id`, `payload: {}` |
+| Related | `get_network`, `set_network` |
 
-> **Note:** Schemas not yet available in Zebra source files. Field details pending.
+## MQTT request
+
+```json
+{
+  "command": "get_networkInterfaces",
+  "command_id": "a12cb345654",
+  "payload": {}
+}
+```
+
+## Response fields
+
+| Field | Type | Description |
+|---|---|---|
+| `availableNetworkInterfaces` | array[string] | List of available network interface names. The returned interfaces may vary depending on the device model and configuration. |
+
+### Supported values
+
+| Value | Description |
+|---|---|
+| `eth0` | Ethernet network interface |
+| `mlan0` | Wi-Fi client interface |
+| `bnep0` | Bluetooth network interface |
+| `uap0` | Wi-Fi Access Point interface |
+| `wan0` | WAN/Internet-facing interface |
+
+## MQTT success response
+
+```json
+{
+  "command": "get_networkInterfaces",
+  "command_id": "a12cb345654",
+  "response": "success",
+  "payload": {
+    "availableNetworkInterfaces": ["eth0", "mlan0", "bnep0", "uap0", "wan0"]
+  }
+}
+```
+
+## REST response (HTTP 200)
+
+```json
+{
+  "availableNetworkInterfaces": ["eth0", "mlan0", "bnep0", "uap0", "wan0"]
+}
+```

@@ -117,3 +117,27 @@ python scripts/generate_openapi_tags_md.py --validate-only
 ## Source of truth
 
 Authoritative payloads: the four root `*.json` files. Human-written docs: `tag_descriptions/`, `operation_descriptions/`, and `info_description.md`. The interactive viewer reads only `docs/openapi_md.json` (regenerated from the schema tree and markdown).
+
+## REST API (separate from MQTT)
+
+| Folder | Purpose |
+|--------|---------|
+| `RestAPI/paths/` | REST endpoint definitions (**you edit this**) |
+| `RestAPI/openapi.yaml` | Auto-generated index (do not edit) |
+| `RestAPI/FX90-rest-api.yaml` | Auto-generated Swagger bundle (do not edit) |
+| `RestAPI/operation_descriptions/` | Per-endpoint markdown for Swagger (`{operationId}.md`) |
+| `RestAPI/scripts/build_openapi.py` | Regenerates `openapi.yaml` + `FX90-rest-api.yaml` |
+
+**Workflow:** edit YAML under `RestAPI/paths/` (and optional markdown in `operation_descriptions/`), then rebuild:
+
+```powershell
+python RestAPI/scripts/build_openapi.py
+```
+
+Both `openapi.yaml` and `FX90-rest-api.yaml` are rewritten on every build. Shared schemas come from `FX90.yaml` automatically.
+
+To regenerate paths from the monolith `FX90.yaml` (overwrites `paths/`):
+
+```powershell
+python RestAPI/scripts/split_openapi.py
+```

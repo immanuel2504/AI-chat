@@ -785,6 +785,46 @@ h3.op-title {
  padding: var(--sp-5) var(--sp-6);
  margin-bottom: var(--sp-3);
 }
+.lazy-home-hint {
+ margin: var(--sp-5) 0;
+ padding: var(--sp-4) var(--sp-5);
+ background: var(--color-primary-bg);
+ border: 1px solid var(--color-border-light);
+ border-radius: var(--radius-lg);
+ color: var(--color-text-secondary);
+}
+.lazy-home-hint-sub {
+ margin-top: var(--sp-2);
+ font-size: var(--text-sm);
+ color: var(--color-text-muted);
+}
+.tag-command-count {
+ margin: var(--sp-3) 0 var(--sp-2);
+ font-size: var(--text-sm);
+ color: var(--color-text-muted);
+}
+.tag-command-list {
+ list-style: none;
+ margin: 0;
+ padding: 0;
+}
+.tag-command-list li {
+ margin: var(--sp-2) 0;
+ padding: var(--sp-2) 0;
+ border-bottom: 1px solid var(--color-border-light);
+}
+.tag-command-list li:last-child { border-bottom: none; }
+.tag-command-link {
+ font-weight: 600;
+ color: var(--color-primary);
+ text-decoration: none;
+}
+.tag-command-link:hover { text-decoration: underline; }
+.op-mqtt-path-inline {
+ font-size: var(--text-xs);
+ color: var(--color-text-muted);
+ margin-left: var(--sp-2);
+}
 .operation {
  position: relative;
  width: 100%;

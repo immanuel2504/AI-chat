@@ -19706,16 +19706,59 @@
                     "network"
                 ],
                 "summary": "Get Networkinterfaces",
-                "description": "# get_networkInterfaces\n\n## 1. Description\n\nThe `get_networkInterfaces` command retrieves network interface information from the reader.\n\nUse this command to:\n\n- List available Ethernet and Wi-Fi interfaces\n- Troubleshoot interface-level connectivity\n\n## 2. Command Details\n\n| Property | Value |\n|---|---|\n| Pattern Name | Network Interface Query |\n| Applies To | FX7500, FX9600, ATR7000 |\n| Related Commands | [get_network](get_network.md), [set_network](set_network.md) |\n| Required Request Fields | `command`, `command_id` |\n| Supported Operations | Retrieve network interface details |\n\n> **Note:** Schemas not yet available in Zebra source files. Field details pending.",
+                "description": "# get_networkInterfaces\n\nLists available network interface names on the reader. Does not return IP addresses or link status — use `get_network` for that.\n\n| Property | Value |\n|---|---|\n| REST | `GET /cloud/networkInterfaces` |\n| MQTT request | `command`, `command_id`, `payload: {}` |\n| Related | `get_network`, `set_network` |\n\n## MQTT request\n\n```json\n{\n  \"command\": \"get_networkInterfaces\",\n  \"command_id\": \"a12cb345654\",\n  \"payload\": {}\n}\n```\n\n## Response fields\n\n| Field | Type | Description |\n|---|---|---|\n| `availableNetworkInterfaces` | array[string] | List of available network interface names. The returned interfaces may vary depending on the device model and configuration. |\n\n### Supported values\n\n| Value | Description |\n|---|---|\n| `eth0` | Ethernet network interface |\n| `mlan0` | Wi-Fi client interface |\n| `bnep0` | Bluetooth network interface |\n| `uap0` | Wi-Fi Access Point interface |\n| `wan0` | WAN/Internet-facing interface |\n\n## MQTT success response\n\n```json\n{\n  \"command\": \"get_networkInterfaces\",\n  \"command_id\": \"a12cb345654\",\n  \"response\": \"success\",\n  \"payload\": {\n    \"availableNetworkInterfaces\": [\"eth0\", \"mlan0\", \"bnep0\", \"uap0\", \"wan0\"]\n  }\n}\n```\n\n## REST response (HTTP 200)\n\n```json\n{\n  \"availableNetworkInterfaces\": [\"eth0\", \"mlan0\", \"bnep0\", \"uap0\", \"wan0\"]\n}\n```",
                 "requestBody": {
                     "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
-                                "x-command": "get_networkInterfaces",
-                                "x-category": "Network",
-                                "x-status": "Missing in Command Schema",
-                                "type": "object"
+                                "type": "object",
+                                "properties": {
+                                    "command": {
+                                        "type": "string",
+                                        "enum": [
+                                            "get_networkInterfaces"
+                                        ],
+                                        "example": "get_networkInterfaces",
+                                        "description": "The value for the key command must be get_networkInterfaces"
+                                    },
+                                    "command_id": {
+                                        "type": "string",
+                                        "example": "a12cb345654",
+                                        "description": "A unique ID that will be echoed back in the command response by the reader."
+                                    },
+                                    "payload": {
+                                        "title": "get_networkInterfaces_command",
+                                        "x-stoplight": {
+                                            "id": "nwif-req-001"
+                                        },
+                                        "description": "Retrieves the network interface configuration of the reader. Payload must be empty.",
+                                        "type": "object",
+                                        "additionalProperties": false
+                                    }
+                                },
+                                "required": [
+                                    "command",
+                                    "command_id",
+                                    "payload"
+                                ],
+                                "x-examples": {
+                                    "example-1": {
+                                        "command": "get_networkInterfaces",
+                                        "command_id": "a12cb345654",
+                                        "payload": {}
+                                    }
+                                }
+                            },
+                            "examples": {
+                                "example1": {
+                                    "description": "MQTT request with empty payload",
+                                    "value": {
+                                        "command": "get_networkInterfaces",
+                                        "command_id": "a12cb345654",
+                                        "payload": {}
+                                    }
+                                }
                             }
                         }
                     }
@@ -19726,10 +19769,138 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "x-command": "get_networkInterfaces",
-                                    "x-category": "Network",
-                                    "x-status": "Missing in Response Schema",
-                                    "type": "object"
+                                    "type": "object",
+                                    "properties": {
+                                        "command": {
+                                            "type": "string",
+                                            "enum": [
+                                                "get_networkInterfaces"
+                                            ],
+                                            "example": "get_networkInterfaces",
+                                            "description": "The value for the key command must be get_networkInterfaces"
+                                        },
+                                        "command_id": {
+                                            "type": "string",
+                                            "example": "a12cb345654",
+                                            "description": "A unique ID that will be echoed back in the command response by the reader."
+                                        },
+                                        "response": {
+                                            "type": "string",
+                                            "enum": [
+                                                "success",
+                                                "failure"
+                                            ],
+                                            "example": "success"
+                                        },
+                                        "payload": {
+                                            "oneOf": [
+                                                {
+                                                    "title": "success",
+                                                    "x-stoplight": {
+                                                        "id": "nwif-res-001"
+                                                    },
+                                                    "description": "MQTT success payload for get_networkInterfaces.",
+                                                    "type": "object",
+                                                    "additionalProperties": false,
+                                                    "properties": {
+                                                        "availableNetworkInterfaces": {
+                                                            "type": "array",
+                                                            "description": "List of available network interface names. The returned interfaces may vary depending on the device model and configuration.",
+                                                            "minItems": 1,
+                                                            "items": {
+                                                                "title": "networkInterfaceName",
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "eth0",
+                                                                    "mlan0",
+                                                                    "bnep0",
+                                                                    "uap0",
+                                                                    "wan0"
+                                                                ],
+                                                                "x-enum-descriptions": [
+                                                                    "Ethernet network interface",
+                                                                    "Wi-Fi client interface",
+                                                                    "Bluetooth network interface",
+                                                                    "Wi-Fi Access Point interface",
+                                                                    "WAN/Internet-facing interface"
+                                                                ],
+                                                                "example": "eth0"
+                                                            }
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "availableNetworkInterfaces"
+                                                    ]
+                                                },
+                                                {
+                                                    "title": "failure",
+                                                    "type": "object",
+                                                    "description": "description of the error",
+                                                    "properties": {
+                                                        "code": {
+                                                            "type": "integer",
+                                                            "description": "The error code",
+                                                            "example": 1,
+                                                            "enum": [
+                                                                1,
+                                                                2,
+                                                                3,
+                                                                6,
+                                                                7
+                                                            ]
+                                                        },
+                                                        "message": {
+                                                            "type": "string",
+                                                            "description": "A brief description of the error"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "code",
+                                                        "message"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "command",
+                                        "command_id"
+                                    ],
+                                    "x-examples": {
+                                        "example-1": {
+                                            "command": "get_networkInterfaces",
+                                            "command_id": "a12cb345654",
+                                            "response": "success",
+                                            "payload": {
+                                                "availableNetworkInterfaces": [
+                                                    "eth0",
+                                                    "mlan0",
+                                                    "bnep0",
+                                                    "uap0",
+                                                    "wan0"
+                                                ]
+                                            }
+                                        }
+                                    }
+                                },
+                                "examples": {
+                                    "example1": {
+                                        "description": "Success — availableNetworkInterfaces in payload",
+                                        "value": {
+                                            "command": "get_networkInterfaces",
+                                            "command_id": "a12cb345654",
+                                            "response": "success",
+                                            "payload": {
+                                                "availableNetworkInterfaces": [
+                                                    "eth0",
+                                                    "mlan0",
+                                                    "bnep0",
+                                                    "uap0",
+                                                    "wan0"
+                                                ]
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }

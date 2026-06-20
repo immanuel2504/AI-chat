@@ -1,1 +1,8 @@
-{}
+{
+  "Get-NetworkInterfaces": {
+    "example1": "MQTT request with empty payload"
+  },
+  "Get-NetworkInterfaces-Response": {
+    "example1": "Success — availableNetworkInterfaces in payload"
+  }
+}
